@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Sip" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <style name="Theme.Sip.Tap" parent="@android:style/Theme.Translucent.NoTitleBar" />
+    <color name="ic_bg">#C96442</color>
+</resources>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sip – NFC Water Tracker</title>
+<meta name="claude:search" content="A water intake tracker with an animated bottle that fills toward a daily goal. Tapping an NFC tag that links to this page logs a sip automatically. Warm cream and terracotta look with light, dark and AMOLED themes. Similar to hydration or water reminder apps.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F4ED">
+<style>
+:root{--bg:#F5F4ED;--card:#FAF9F5;--tx:#141413;--mu:#73726C;--bd:#E3E0D5;--ac:#C96442;--ac2:#fff;--wa:#6A9BCC;--gl:#d9e6f2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#262624;--card:#30302E;--tx:#FAF9F5;--mu:#A09F96;--bd:#43423F;--ac:#D97757;--gl:#3a4350;color-scheme:dark}
+:root[data-theme=amoled]{--bg:#000;--card:#0B0B0A;--tx:#F2F1EA;--mu:#8C8B84;--bd:#1E1D1B;--ac:#D97757;--gl:#10151b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;transition:background .3s,color .3s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:460px;margin:0 auto;padding:20px 18px 40px}
+h1,.big{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:28px;margin:0;letter-spacing:-.5px}
+h1 span{color:var(--ac)}
+.themes{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:3px}
+.themes button{border:0;background:none;color:var(--mu);font-size:12px;padding:6px 10px;border-radius:99px;cursor:pointer}
+.themes button.on{background:var(--ac);color:#fff}
+.hero{margin:18px 0;background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:20px;text-align:center}
+svg{width:190px;height:auto;display:block;margin:0 auto}
+.big{font-size:44px;line-height:1.1;margin-top:6px}
+.big small{font-size:18px;color:var(--mu)}
+.sub{color:var(--mu);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.chip,.btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:99px;padding:9px 15px;font-size:14px;cursor:pointer;font-family:inherit}
+.chip.pri,.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.chip:active,.btn:active{transform:scale(.96)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px 18px;margin-bottom:14px}
+.card h2{font:500 18px Georgia,serif;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;font-size:16px}
+.log{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bd);font-size:15px}
+.log:first-of-type{border-top:0}
+.log button{background:none;border:0;color:var(--mu);cursor:pointer}
+.week{display:flex;gap:6px;align-items:flex-end;height:90px}
+.week div{flex:1;text-align:center;font-size:11px;color:var(--mu)}
+.week i{display:block;background:var(--bd);border-radius:6px;margin-bottom:4px;min-height:4px}
+.week i.f{background:var(--wa)}
+code{display:block;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:12px;word-break:break-all;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--tx);color:var(--bg);padding:12px 20px;border-radius:99px;transition:transform .4s;z-index:20;font-size:15px}
+.toast.on{transform:translate(-50%,0)}
+.menu{border:1px solid var(--bd);background:var(--card);color:var(--tx);width:42px;height:42px;border-radius:14px;cursor:pointer;font-size:20px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);background:var(--bg);border-right:1px solid var(--bd);transform:translateX(-102%);transition:transform .3s;z-index:31;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 24px;overflow-y:auto}
+.open .drawer{transform:none}.open .scrim{opacity:1;pointer-events:auto}
+.drawer h3{font:500 15px Georgia,serif;color:var(--mu);margin:22px 0 8px}
+.drawer h2{font:500 24px Georgia,serif;margin:0}
+.themes{justify-content:space-between}.themes button{flex:1}
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);cursor:pointer;padding:0}.sw button.on{outline:2px solid var(--tx);outline-offset:2px}
+.toast{white-space:pre-line;text-align:center;line-height:1.35;border-radius:22px}
+main{padding-bottom:110px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:56px;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);z-index:15}
+.nav button{background:none;border:0;color:var(--mu);padding:6px 26px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;font-family:inherit}
+.nav button.on{color:var(--ac)}
+.nav svg{width:26px;height:26px;margin:0}
+.h .v-home{display:none}body:not(.h) .v-hist{display:none}
+.toast{bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+.trow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:15px}
+.tg{position:relative;width:46px;height:26px;flex:none}.tg input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;z-index:1;cursor:pointer}.tg i{position:absolute;inset:0;background:var(--bd);border-radius:99px;transition:.2s}.tg i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.tg input:checked+i{background:var(--ac)}.tg input:checked+i::after{transform:translateX(20px)}
+.drawer .sub{margin:4px 0 6px;font-size:12px}.drawer .sw{margin-bottom:8px}
+.sw .cust{width:34px;height:34px;border-radius:50%;position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#f66,#fc6,#6f6,#6cf,#c6f,#f66);border:2px solid var(--bd)}
+.cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
+html:has(body:not(.h)),body:not(.h){overflow:hidden}
+body:not(.h) main{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-bottom:84px}
+body:not(.h) .hero{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;margin:12px 0 0;padding:14px}
+body:not(.h) .hero svg{flex:1;min-height:0;height:0;width:100%}
+body:not(.h) .big{font-size:36px;margin-top:4px}
+body:not(.h) .hero .row{margin-top:10px;align-items:center;gap:18px}
+.v-hist{display:flex;flex-direction:column}.tf #secT{order:-1}
+.plus{width:64px;height:64px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:34px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2)}.plus:active{transform:scale(.94)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:40}.modal.show{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--bd);width:min(460px,100%);border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.modal h2{font:500 22px Georgia,serif;margin:0 0 12px}
+.nav{background:linear-gradient(to top,var(--bg) 55%,transparent);border-top:0}
+.sw .cust,.tg{margin:0}
+.drawer{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.scrim{transition:opacity .5s}
+.v-home{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.open .v-home{transform:scale(.95) translateX(22px);opacity:.55}
+@keyframes inR{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+.inR{animation:inR .5s cubic-bezier(.2,.8,.2,1)}.inL{animation:inL .5s cubic-bezier(.2,.8,.2,1)}
+main{overflow-x:clip}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
+@keyframes inR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.inR{animation:inR .38s cubic-bezier(.2,.8,.2,1)}.inL{animation:inL .38s cubic-bezier(.2,.8,.2,1)}
+.plus{position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:16}.h .plus{display:none}
+.toast{transform:translate(-50%,170px);opacity:0;pointer-events:none;-webkit-user-select:none;user-select:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}.toast.on{opacity:1}
+.v-hist .card{touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.card.lift{transition:none!important;box-shadow:0 14px 36px rgba(0,0,0,.3);position:relative;z-index:5}
+#nfcP{overflow:hidden}#nIn{margin:4px 0 0}
+body:not(.h) .hero{padding-bottom:84px}
+body:not(.h) .hero .row{gap:10px;flex-wrap:wrap}
+.v-hist{margin-top:18px}
+.wave{animation:w 3s linear infinite}
+@keyframes w{to{transform:translateX(-80px)}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}}
+ol{padding-left:20px;margin:6px 0;font-size:14px;color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<header><button class="menu" id="menu" aria-label="Menu">☰</button><h1>Sip<span>.</span></h1><span style="width:42px"></span></header>
+
+<section class="hero v-home">
+<svg viewBox="0 0 160 320" aria-label="Water bottle">
+<defs><clipPath id="c"><path id="bp" d="M60 20h40v22c0 14 34 24 34 54v190a20 20 0 0 1-20 20h-68a20 20 0 0 1-20-20V96c0-30 34-40 34-54z"/></clipPath></defs>
+<path d="M60 20h40v22c0 14 34 24 34 54v190a20 20 0 0 1-20 20h-68a20 20 0 0 1-20-20V96c0-30 34-40 34-54z" fill="var(--gl)"/>
+<g clip-path="url(#c)"><g id="water" style="transition:transform 1.2s cubic-bezier(.3,.8,.3,1)" transform="translate(0,306)"><g transform="translate(-40,0)"><path class="wave" fill="var(--wa)" d="M0 6Q20-2 40 6T80 6T120 6T160 6T200 6T240 6T280 6V400H0z"/></g></g></g>
+<path d="M60 20h40v22c0 14 34 24 34 54v190a20 20 0 0 1-20 20h-68a20 20 0 0 1-20-20V96c0-30 34-40 34-54z" fill="none" stroke="var(--tx)" stroke-width="4" stroke-linejoin="round"/>
+<rect x="54" y="6" width="52" height="16" rx="6" fill="var(--cap,var(--ac))"/>
+</svg>
+<div class="big"><span id="cur">0</span> <small>/ <span id="goal">3000</span> ml</small></div>
+<div class="sub" id="msg"></div>
+<div class="row"><button class="btn" id="undo">Undo</button><span id="qk" style="display:contents"></span><button class="chip" id="qe" aria-label="Edit quick amounts">✎</button></div>
+</section>
+
+<div class="v-hist">
+<section class="card" id="secW"><h2>Last 7 days</h2><div class="week" id="week"></div></section>
+<section class="card" id="secT"><h2>Today</h2><div id="log"></div></section></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" aria-label="Menu">
+<h2>Menu</h2>
+<h3>Theme</h3><div class="themes" id="themes"><button data-t="light">Light</button><button data-t="dark">Dark</button><button data-t="system">System</button></div>
+<div class="trow"><span>AMOLED (pure black)</span><label class="tg"><input type="checkbox" id="amo" aria-label="AMOLED"><i></i></label></div>
+<h3>App color</h3><div id="swA"></div>
+<h3>Bottle cap color</h3><div id="swC"></div>
+<h3>Daily goal (ml, max 24000)</h3><input id="gIn" type="number" inputmode="numeric" min="500" max="24000">
+<h3 id="nfcH" style="cursor:pointer;display:flex;justify-content:space-between">NFC <span id="nfcA">▾</span></h3>
+<div id="nfcP" style="display:none">
+<div class="row" style="margin-top:0"><button class="btn pri" id="nAdd">Add tag</button><button class="btn" id="nEdit">Edit tag</button></div>
+<div id="nBox" style="display:none;margin-top:12px"><div class="sub">Amount this tag adds (ml)</div><input id="nIn" type="number" inputmode="numeric" min="1" max="24000" placeholder="e.g. 200"><button class="btn pri" id="nGo" style="margin-top:10px;width:100%">Write to tag</button></div>
+<div class="sub" id="nSt" style="margin-top:10px"></div></div>
+</aside>
+
+<nav class="nav"><button id="nH" class="on" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button><button id="nC" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>History</button></nav>
+<button class="plus" id="plus" aria-label="Add water">+</button>
+</main>
+<div class="modal" id="modal"><div class="box"><h2 id="mt">Add water</h2><input id="cIn" type="number" inputmode="numeric" min="1" max="24000" placeholder="Amount in ml"><div class="row"><button class="btn" id="mx">Cancel</button><button class="btn pri" id="cBtn">Add</button></div></div></div>
+<div class="modal" id="qm"><div class="box"><h2>Quick amounts</h2><div id="ql"></div><div class="row" style="flex-wrap:nowrap;margin-top:12px"><input id="qIn" type="number" inputmode="numeric" min="1" max="24000" placeholder="New amount in ml"><button class="btn pri" id="qAdd">Add</button></div><div class="row"><button class="btn" id="qx" style="width:100%">Done</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var D={goal:3000,size:250,theme:'light',mode:'',amoled:false,accent:'',cap:'',recA:[],recC:[],log:{}};
+var P=['#C96442','#D97757','#E5533D','#D6409F','#8B5CF6','#3B82F6','#0EA5A4','#2F9E6B','#E0A100','#64748B'];
+function sw(id,k){var r=D['rec'+(k=='accent'?'A':'C')]||[];var b=function(c,t){return '<button data-c="'+c+'" '+(t?'title="'+t+'" ':'')+'style="background:'+c+'" class="'+(D[k]==c?'on':'')+'"></button>'};
+$(id).innerHTML='<div class="sub">Recent</div><div class="sw">'+(r.length?r.map(function(c){return b(c)}).join(''):'<span class="sub">None yet</span>')+'</div><div class="sub">Palette</div><div class="sw"><button data-c="" title="Default" style="background:var(--bg);color:var(--mu)" class="'+(!D[k]?'on':'')+'">↺</button>'+P.map(function(c){return b(c)}).join('')+'<label class="cust" title="Custom color"><input type="color" data-k="'+k+'" value="'+(D[k]||'#c96442')+'"></label></div>'}
+var DF=['#C96442','#D6409F','#3B82F6','#2F9E6B'];
+function sx(id,k){var r=D['rec'+(k=='accent'?'A':'C')]||[];var l=r.concat(DF.filter(function(c){return r.indexOf(c)<0})).slice(0,4);
+$(id).innerHTML='<div class="sw"><button data-c="" title="Default" style="background:var(--bg);color:var(--mu)" class="'+(!D[k]?'on':'')+'">↺</button>'+l.map(function(c){return '<button data-c="'+c+'" style="background:'+c+'" class="'+(D[k]==c?'on':'')+'"></button>'}).join('')+'<label class="cust" title="Custom color"><input type="color" data-k="'+k+'" value="'+(D[k]||'#c96442')+'"></label></div>'}
+function pick(k,c){D[k]=c;if(c){var r='rec'+(k=='accent'?'A':'C');D[r]=[c].concat((D[r]||[]).filter(function(x){return x!=c})).slice(0,4)}save();paint()}
+function paint(){var r=document.documentElement.style;D.accent?r.setProperty('--ac',D.accent):r.removeProperty('--ac');D.cap?r.setProperty('--cap',D.cap):r.removeProperty('--cap');sx('swA','accent');sx('swC','cap')}
+try{var s=localStorage.getItem('sip');if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
+function save(){try{localStorage.setItem('sip',JSON.stringify(D))}catch(e){}try{if(window.Android)Android.setToday(key(),total(today()))}catch(e){}}
+function key(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function today(){return D.log[key()]||(D.log[key()]=[])}
+function total(a){return a.reduce(function(n,x){return n+x.ml},0)}
+var shown=0;
+function theme(m){if(m)D.mode=m;var dk=D.mode=='dark'||(D.mode=='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var t=D.amoled?'amoled':dk?'dark':'light';D.theme=t;document.documentElement.setAttribute('data-theme',t);
+document.querySelector('meta[name=theme-color]').content=t=='light'?'#F5F4ED':t=='dark'?'#262624':'#000000';
+document.querySelectorAll('#themes button').forEach(function(b){b.className=b.dataset.t==D.mode?'on':''});$('amo').checked=!!D.amoled;$('themes').style.cssText=D.amoled?'opacity:.4;pointer-events:none':'';paint();save()}
+function clamp(n,a,b){n=Math.round(+n);return isNaN(n)?a:Math.min(b,Math.max(a,n))}
+function toast(t){var e=$('toast');e.textContent=t;e.className='toast on';clearTimeout(toast.h);toast.h=setTimeout(function(){e.className='toast'},2000)}
+function add(ml,quiet){ml=clamp(ml,1,24000);var room=24000-total(today());if(room<=0){toast('Daily limit reached: 24 L max 🚫');return}var cut=ml>room,cutNote=cut?'\n(capped at 24 L per day)':'';if(cut)ml=room;D.last=ml;today().push({t:Date.now(),ml:ml});save();render();
+var left=0;if(!quiet)notify(ml,cutNote);quiet=true;if(!quiet)toast('+'+ml+' ml added 💧\n'+(left?left+' ml left of '+D.goal+' ml today':'Goal reached today! 🎉')+cutNote);if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}
+function render(){
+var a=today(),t=total(a),p=Math.min(1,t/D.goal);
+$('water').style.transform='translateY('+(306-p*286)+'px)';
+var st=shown,t0=performance.now();(function f(n){var k=Math.min(1,(n-t0)/900);$('cur').textContent=Math.round(st+(t-st)*k);if(k<1)requestAnimationFrame(f)})(t0);shown=t;
+$('goal').textContent=D.goal;$('qk').innerHTML=D.quick&&D.quick.length?D.quick.map(function(v){return '<button class="btn pri" data-q="'+v+'">+'+v+' ml</button>'}).join(''):'<button class="btn pri">Set quick amount</button>';
+$('msg').textContent=t>=D.goal?'Goal reached! Great job 🎉':(D.goal-t)+' ml to go ('+Math.round(p*100)+'%)';
+$('gIn').value=D.goal;
+
+$('log').innerHTML=a.length?a.slice().reverse().map(function(x,i){var d=new Date(x.t);return '<div class="log"><span>'+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · '+x.ml+' ml</span><button data-i="'+(a.length-1-i)+'" aria-label="Delete">✕</button></div>'}).join(''):'<div class="sub">Nothing yet. Tap your NFC tag!</div>';
+var days=[],mx=D.goal;for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var v=total(D.log[key(d)]||[]);days.push([d.toLocaleDateString([],{weekday:'short'}).slice(0,2),v]);mx=Math.max(mx,v)}
+$('week').innerHTML=days.map(function(x){return '<div><i class="'+(x[1]>=D.goal?'f':'')+'" style="height:'+Math.max(4,x[1]/mx*66)+'px;'+(x[1]&&x[1]<D.goal?'background:var(--ac);opacity:.55':'')+'"></i>'+x[0]+'</div>'}).join('');
+
+}
+$('themes').onclick=function(e){if(e.target.dataset.t)theme(e.target.dataset.t)};
+var mm='add';
+function openM(m){mm=m;$('mt').textContent=m=='add'?'Add water':'Quick amount';$('cBtn').textContent=m=='add'?'Add':'Save';$('cIn').value=m=='add'?(D.last||''):(D.bottle||'');$('modal').className='modal show';setTimeout(function(){$('cIn').focus();$('cIn').select()},60)}
+$('plus').onclick=function(){openM('add')};
+$('qe').onclick=function(){openQ()};
+$('qk').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.q)add(b.dataset.q);else openQ()};
+function renderQ(){$('ql').innerHTML=D.quick.length?D.quick.map(function(v,i){return '<div class="log"><span>'+v+' ml</span><button data-i="'+i+'" aria-label="Delete">✕</button></div>'}).join(''):'<div class="sub">No quick amounts yet.</div>'}
+function openQ(){renderQ();$('qIn').value='';$('qm').className='modal show'}
+$('ql').onclick=function(e){var i=e.target.dataset.i;if(i!=null){D.quick.splice(+i,1);save();renderQ();render()}};
+$('qAdd').onclick=function(){if(!$('qIn').value)return;var v=clamp($('qIn').value,1,24000);if(D.quick.indexOf(v)<0&&D.quick.length<8)D.quick.push(v);save();$('qIn').value='';renderQ();render()};
+$('qx').onclick=function(){$('qm').className='modal'};
+$('qm').onclick=function(e){if(e.target==this)this.className='modal'};
+$('qIn').onkeydown=function(e){if(e.key=='Enter')$('qAdd').click()};
+var pend=0,pt=null;
+function notify(ml,note){pend+=ml;clearTimeout(pt);pt=setTimeout(function(){var m=pend;pend=0;toast('+'+m+' ml added'+note)},3000)}
+(function(){var h=document.querySelector('.v-hist'),dr=null,tm=null,sx=0,sy=0;
+(D.order||[]).forEach(function(id){var e=$(id);if(e)h.appendChild(e)});
+function cards(){return Array.prototype.filter.call(h.children,function(x){return x.classList.contains('card')})}
+h.addEventListener('contextmenu',function(e){e.preventDefault()});
+h.addEventListener('touchstart',function(e){var c=e.target.closest('.card');if(!c)return;var t=e.touches[0];sx=t.clientX;sy=t.clientY;clearTimeout(tm);
+tm=setTimeout(function(){tm=null;dr={c:c,y0:sy};c.classList.add('lift');if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}},350)},{passive:true});
+h.addEventListener('touchmove',function(e){var t=e.touches[0];
+if(!dr){if(tm&&(Math.abs(t.clientY-sy)>8||Math.abs(t.clientX-sx)>8)){clearTimeout(tm);tm=null}return}
+e.preventDefault();var c=dr.c,o=c.offsetTop,mid=o+(t.clientY-dr.y0)+c.offsetHeight/2,n=c.nextElementSibling,p=c.previousElementSibling;
+if(n&&n.classList.contains('card')&&mid>n.offsetTop+n.offsetHeight/2){h.insertBefore(n,c);dr.y0+=c.offsetTop-o}
+else if(p&&p.classList.contains('card')&&mid<p.offsetTop+p.offsetHeight/2){h.insertBefore(c,p);dr.y0+=c.offsetTop-o}
+c.style.transform='translateY('+(t.clientY-dr.y0)+'px) scale(1.02)'},{passive:false});
+function end(){clearTimeout(tm);tm=null;if(!dr)return;var c=dr.c;dr=null;c.classList.remove('lift');c.style.transform='';D.order=cards().map(function(x){return x.id});save()}
+h.addEventListener('touchend',end);h.addEventListener('touchcancel',end)})();
+var BASE='https://claude.ai/artifact/6jv8EcHrdKUPqJuNWPW3Gw',nac=null,NO='NFC writing is not available in this window. Open the app link directly in Chrome and turn NFC on.';
+function nst(t){$('nSt').textContent=t}
+$('nfcH').onclick=function(){var p=$('nfcP'),o=p.style.display=='none';p.style.display=o?'block':'none';$('nfcA').textContent=o?'▴':'▾'};
+$('nAdd').onclick=function(){if(nac){nac.abort();nac=null}$('nBox').style.display='block';$('nIn').value=D.bottle||D.last||'';nst('Enter the amount, then tap Write to tag.')};
+$('nEdit').onclick=async function(){if(!('NDEFReader' in window)){nst(NO);return}
+if(nac)nac.abort();nac=new AbortController();$('nBox').style.display='none';nst('Hold your tag to the back of the phone to read it...');
+try{var r=new NDEFReader();await r.scan({signal:nac.signal});r.onreading=function(ev){var f='';ev.message.records.forEach(function(rec){if(rec.recordType=='url'||rec.recordType=='absolute-url'){var m=/#log-([0-9]+)/.exec(new TextDecoder().decode(rec.data));if(m)f=m[1]}});
+if(nac){nac.abort();nac=null}$('nBox').style.display='block';$('nIn').value=f;nst(f?'This tag adds '+f+' ml. Change it and tap Write to tag.':'Tag read. Enter an amount and tap Write to tag.')}}catch(e){nst('Could not read the tag: '+e.message)}};
+$('nGo').onclick=async function(){if(!$('nIn').value){nst('Enter an amount first.');return}var v=clamp($('nIn').value,1,24000);
+if(!('NDEFReader' in window)){nst(NO);return}if(nac){nac.abort();nac=null}
+nst('Hold your tag to the back of the phone to write...');
+try{await new NDEFReader().write({records:[{recordType:'url',data:BASE+'#log-'+v}]},{overwrite:true});nst('Done! This tag now adds '+v+' ml per tap.');if(navigator.vibrate)navigator.vibrate(60)}catch(e){nst('Write failed: '+(e.name=='NotAllowedError'?'NFC permission is blocked here.':e.message))}};
+$('mx').onclick=function(){$('modal').className='modal'};
+$('modal').onclick=function(e){if(e.target==this)this.className='modal'};
+$('cIn').onkeydown=function(e){if(e.key=='Enter')$('cBtn').click()};
+
+function refill(){var w=$('water'),tr=w.style.transition;w.style.transition='none';w.style.transform='translateY(306px)';$('cur').textContent=0;shown=0;void w.getBoundingClientRect();w.style.transition=tr;requestAnimationFrame(function(){requestAnimationFrame(render)})}
+function go(h){document.body.classList.remove('open');document.body.classList.toggle('h',!!h);$('nH').className=h?'':'on';$('nC').className=h?'on':'';window.scrollTo(0,0);
+var el=document.querySelector(h?'.v-hist':'.v-home');el.classList.remove('inL','inR');void el.offsetWidth;el.classList.add(h?'inR':'inL');if(!h)refill()}
+var tx=0,ty=0,ok=false;
+document.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;ok=!e.target.closest('input')&&!document.querySelector('.modal.show')},{passive:true});
+document.addEventListener('touchend',function(e){if(!ok)return;var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+var B=document.body.classList,open=B.contains('open'),hist=B.contains('h');
+if(open){if(dx<0)B.remove('open');return}
+if(dx>0){if(hist)go(0);else B.add('open')}else if(!hist)go(1)},{passive:true});
+$('nH').onclick=function(){go(0)};$('nC').onclick=function(){go(1)};
+$('menu').onclick=function(){document.body.classList.add('open')};
+$('scrim').onclick=function(){document.body.classList.remove('open')};
+['swA:accent','swC:cap'].forEach(function(s){var p=s.split(':'),el=$(p[0]);
+el.onclick=function(e){var b=e.target.closest('button');if(b)pick(p[1],b.dataset.c)};
+el.oninput=function(e){if(e.target.type=='color'){document.documentElement.style.setProperty(p[1]=='cap'?'--cap':'--ac',e.target.value)}};
+el.onchange=function(e){if(e.target.type=='color')pick(p[1],e.target.value)}});
+$('amo').onchange=function(){D.amoled=this.checked;theme()};
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(D.mode=='system')theme()})}catch(e){}
+$('undo').onclick=function(){var a=today();if(a.length){var x=a.pop();save();render();toast('Removed '+x.ml+' ml')}};
+$('log').onclick=function(e){var i=e.target.dataset.i;if(i!=null){today().splice(+i,1);save();render()}};
+$('gIn').onchange=function(){D.goal=clamp(this.value,500,24000);save();render()};
+
+$('cBtn').onclick=function(){var v=$('cIn').value;if(+v>0){$('modal').className='modal';if(mm=='set'){D.bottle=clamp(v,1,24000);save();render()}else add(v)}};
+function nfc(){var m=/^log(?:-(\d+))?$/.exec(location.hash.slice(1));if(!m)return;
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
+go(0);add(m[1]?m[1]:D.size)}
+window.addEventListener('hashchange',nfc);
+if(!D.mode){D.mode=D.theme=='dark'||D.theme=='amoled'?'dark':'light';if(D.theme=='amoled')D.amoled=true}
+if(!D.quick)D.quick=D.bottle?[D.bottle]:[];theme();render();nfc();
+
+window.addPending=function(s){s.split(',').forEach(function(p){var a=p.split(':'),ml=+a[1];if(!(ml>0))return;var k=key(new Date(+a[0])),L=D.log[k]||(D.log[k]=[]),room=24000-total(L);if(room>0)L.push({t:+a[0],ml:Math.min(ml,room)})});save();render()};
+if(window.Android){
+window.nfcMsg=function(t){nst(t)};
+window.nfcRead=function(v){$('nBox').style.display='block';$('nIn').value=v;nst(v?'This tag adds '+v+' ml. Change it and tap Write to tag.':'Tag read. Enter an amount and tap Write to tag.')};
+$('nAdd').onclick=function(){Android.cancel();$('nBox').style.display='block';$('nIn').value=(D.quick&&D.quick[0])||D.last||'';nst('Enter the amount, then tap Write to tag.')};
+$('nEdit').onclick=function(){$('nBox').style.display='none';nst('Hold your tag to the back of the phone to read it...');Android.readTag()};
+$('nGo').onclick=function(){if(!$('nIn').value){nst('Enter an amount first.');return}var v=clamp($('nIn').value,1,24000);nst('Hold your tag to the back of the phone to write...');Android.writeTag(v)};
+var mt=document.querySelector('meta[name=theme-color]');function bars(){Android.setBars(mt.content)}bars();new MutationObserver(bars).observe(mt,{attributes:true,attributeFilter:['content']});
+save();
+}
+</script>
+</body>
+</html>

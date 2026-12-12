@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "com.sip.water.app-debug-24:/drawable_ic_drop.xml.flat",
+        "source": "com.sip.water.app-main-26:/drawable/ic_drop.xml"
+    },
+    {
+        "merged": "com.sip.water.app-debug-24:/drawable_ic_stat.xml.flat",
+        "source": "com.sip.water.app-main-26:/drawable/ic_stat.xml"
+    },
+    {
+        "merged": "com.sip.water.app-debug-24:/mipmap-anydpi_ic_launcher.xml.flat",
+        "source": "com.sip.water.app-main-26:/mipmap-anydpi/ic_launcher.xml"
+    }
+]
