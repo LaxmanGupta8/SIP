@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.sip.water.app-mergeDebugResources-22:/values-mn/values-mn.xml",
+            "outputFile": "com.sip.water.app-mergeDebugResources-29:/values-mn/values-mn.xml",
             "map": [
                 {
                     "source": "C:\\Users\\laxma\\.gradle\\caches\\transforms-4\\8e0a0bff2d388b6446750efdf4a5758f\\transformed\\core-1.13.1\\res\\values-mn\\values-mn.xml",

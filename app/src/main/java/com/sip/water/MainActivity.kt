@@ -24,6 +24,10 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.webkit.WebViewAssetLoader
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
@@ -119,8 +123,18 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun writeTag(ml: Int) { runOnUiThread { arm(true, ml) } }
         @JavascriptInterface fun readTag() { runOnUiThread { arm(false, 0) } }
         @JavascriptInterface fun cancel() { runOnUiThread { disarm() } }
-        @JavascriptInterface fun setToday(day: String, total: Int) {
-            getSharedPreferences("sip", MODE_PRIVATE).edit().putString("day", day).putInt("tot", total).apply()
+        @JavascriptInterface fun setToday(day: String, total: Int, goal: Int) {
+            getSharedPreferences("sip", MODE_PRIVATE).edit().putString("day", day).putInt("tot", total).putInt("goal", goal).apply()
+        }
+        @JavascriptInterface fun setReminder(on: Boolean, from: Int, to: Int) {
+            getSharedPreferences("sip", MODE_PRIVATE).edit().putBoolean("rem_on", on).putInt("rem_from", from).putInt("rem_to", to).apply()
+            val wm = WorkManager.getInstance(applicationContext)
+            if (on) {
+                wm.enqueueUniquePeriodicWork("sip_rem", ExistingPeriodicWorkPolicy.KEEP,
+                    PeriodicWorkRequestBuilder<ReminderWorker>(15, TimeUnit.MINUTES).build())
+                if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    runOnUiThread { ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1) }
+            } else wm.cancelUniqueWork("sip_rem")
         }
         @JavascriptInterface fun setBars(c: String) {
             runOnUiThread {

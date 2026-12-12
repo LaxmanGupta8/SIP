@@ -103,6 +103,7 @@ body:not(.h) .hero .row{gap:10px;flex-wrap:wrap}
 @keyframes w{to{transform:translateX(-80px)}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
 ol{padding-left:20px;margin:6px 0;font-size:14px;color:var(--mu)}
+.dd{cursor:pointer;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -131,8 +132,14 @@ ol{padding-left:20px;margin:6px 0;font-size:14px;color:var(--mu)}
 <h2>Menu</h2>
 <h3>Theme</h3><div class="themes" id="themes"><button data-t="light">Light</button><button data-t="dark">Dark</button><button data-t="system">System</button></div>
 <div class="trow"><span>AMOLED (pure black)</span><label class="tg"><input type="checkbox" id="amo" aria-label="AMOLED"><i></i></label></div>
-<h3>App color</h3><div id="swA"></div>
-<h3>Bottle cap color</h3><div id="swC"></div>
+<h3 class="dd" data-t="colP">Colors <span>▾</span></h3>
+<div id="colP" style="display:none"><div class="sub">App color</div><div id="swA"></div><div class="sub" style="margin-top:14px">Bottle cap color</div><div id="swC"></div></div>
+<h3 class="dd" data-t="remP">Reminders <span>▾</span></h3>
+<div id="remP" style="display:none">
+<div class="trow" style="margin-top:0"><span>Water reminders</span><label class="tg"><input type="checkbox" id="remOn" aria-label="Reminders"><i></i></label></div>
+<div class="sub" style="margin-top:14px">Wake-up time</div><input type="time" id="remFrom" value="07:00">
+<div class="sub" style="margin-top:10px">Sleep time (no reminders after this)</div><input type="time" id="remTo" value="22:30">
+<div class="sub" style="margin-top:10px">The further behind your goal you are, the more often it reminds you. No reminders once you reach your goal or during the night.</div></div>
 <h3>Daily goal (ml, max 24000)</h3><input id="gIn" type="number" inputmode="numeric" min="500" max="24000">
 <h3 id="nfcH" style="cursor:pointer;display:flex;justify-content:space-between">NFC <span id="nfcA">▾</span></h3>
 <div id="nfcP" style="display:none">
@@ -160,7 +167,7 @@ $(id).innerHTML='<div class="sw"><button data-c="" title="Default" style="backgr
 function pick(k,c){D[k]=c;if(c){var r='rec'+(k=='accent'?'A':'C');D[r]=[c].concat((D[r]||[]).filter(function(x){return x!=c})).slice(0,4)}save();paint()}
 function paint(){var r=document.documentElement.style;D.accent?r.setProperty('--ac',D.accent):r.removeProperty('--ac');D.cap?r.setProperty('--cap',D.cap):r.removeProperty('--cap');sx('swA','accent');sx('swC','cap')}
 try{var s=localStorage.getItem('sip');if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
-function save(){try{localStorage.setItem('sip',JSON.stringify(D))}catch(e){}try{if(window.Android)Android.setToday(key(),total(today()))}catch(e){}}
+function save(){try{localStorage.setItem('sip',JSON.stringify(D))}catch(e){}try{if(window.Android)Android.setToday(key(),total(today()),D.goal)}catch(e){}}
 function key(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function today(){return D.log[key()]||(D.log[key()]=[])}
 function total(a){return a.reduce(function(n,x){return n+x.ml},0)}
@@ -270,6 +277,14 @@ $('nGo').onclick=function(){if(!$('nIn').value){nst('Enter an amount first.');re
 var mt=document.querySelector('meta[name=theme-color]');function bars(){Android.setBars(mt.content)}bars();new MutationObserver(bars).observe(mt,{attributes:true,attributeFilter:['content']});
 save();
 }
+
+document.querySelectorAll('.dd').forEach(function(x){x.onclick=function(){var p=$(x.dataset.t),o=p.style.display=='none';p.style.display=o?'block':'none';x.lastElementChild.textContent=o?'\u25b4':'\u25be'}});
+function m2(v){var a=(v||'0:0').split(':');return(+a[0])*60+(+a[1])}
+D.rem=D.rem||{on:false,from:'07:00',to:'22:30'};
+$('remOn').checked=D.rem.on;$('remFrom').value=D.rem.from;$('remTo').value=D.rem.to;
+function remSync(){D.rem={on:$('remOn').checked,from:$('remFrom').value||'07:00',to:$('remTo').value||'22:30'};save();if(window.Android)Android.setReminder(D.rem.on,m2(D.rem.from),m2(D.rem.to))}
+$('remOn').onchange=remSync;$('remFrom').onchange=remSync;$('remTo').onchange=remSync;
+if(window.Android)Android.setReminder(D.rem.on,m2(D.rem.from),m2(D.rem.to));
 </script>
 </body>
 </html>
